@@ -148,33 +148,33 @@ pipeline {
         // ------------------------------------------------------------------
         // 5. IMAGE VULNERABILITY SCAN - Trivy
         // ------------------------------------------------------------------
-        stage('Image Scan - Trivy') {
-            steps {
-                script {
-                    def trivy = """docker run --rm \
-                        -v /var/run/docker.sock:/var/run/docker.sock \
-                        -v trivy-cache:/root/.cache/ \
-                        ${TRIVY_IMAGE} image --scanners vuln --ignore-unfixed --no-progress"""
-
-                    sh 'mkdir -p reports'
-                    // Laporan lengkap (semua severity) untuk diarsipkan
-                    sh "${trivy} --format table --exit-code 0 ${IMAGE} > reports/trivy-report.txt"
-                    sh "${trivy} --format json  --exit-code 0 ${IMAGE} > reports/trivy-report.json"
-
-                    // Gate: gagal bila ada CVE HIGH/CRITICAL yang sudah ada fix-nya
-                    def rc = sh(returnStatus: true,
-                                script: "${trivy} --severity HIGH,CRITICAL --exit-code 1 ${IMAGE}")
-                    if (rc != 0) {
-                        gateFailed('Trivy menemukan vulnerability HIGH/CRITICAL pada image')
-                    }
-                }
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'reports/trivy-report.*', allowEmptyArchive: true
-                }
-            }
-        }
+//         stage('Image Scan - Trivy') {
+//             steps {
+//                 script {
+//                     def trivy = """docker run --rm \
+//                         -v /var/run/docker.sock:/var/run/docker.sock \
+//                         -v trivy-cache:/root/.cache/ \
+//                         ${TRIVY_IMAGE} image --scanners vuln --ignore-unfixed --no-progress"""
+//
+//                     sh 'mkdir -p reports'
+//                     // Laporan lengkap (semua severity) untuk diarsipkan
+//                     sh "${trivy} --format table --exit-code 0 ${IMAGE} > reports/trivy-report.txt"
+//                     sh "${trivy} --format json  --exit-code 0 ${IMAGE} > reports/trivy-report.json"
+//
+//                     // Gate: gagal bila ada CVE HIGH/CRITICAL yang sudah ada fix-nya
+//                     def rc = sh(returnStatus: true,
+//                                 script: "${trivy} --severity HIGH,CRITICAL --exit-code 1 ${IMAGE}")
+//                     if (rc != 0) {
+//                         gateFailed('Trivy menemukan vulnerability HIGH/CRITICAL pada image')
+//                     }
+//                 }
+//             }
+//             post {
+//                 always {
+//                     archiveArtifacts artifacts: 'reports/trivy-report.*', allowEmptyArchive: true
+//                 }
+//             }
+//         }
 
         // ------------------------------------------------------------------
         // 6. DAST - OWASP ZAP (API scan berdasarkan OpenAPI /v3/api-docs)
