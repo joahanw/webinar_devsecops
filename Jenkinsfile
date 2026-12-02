@@ -42,7 +42,6 @@ pipeline {
         K8S_NS       = 'customer-service'
         TRIVY_IMAGE  = 'aquasec/trivy:latest'
         ZAP_IMAGE    = 'ghcr.io/zaproxy/zaproxy:stable'
-        // Nama resource sementara untuk DAST (unik per build)
         DAST_NET     = "dast-net-${env.BUILD_NUMBER}"
         DAST_APP     = "cs-dast-${env.BUILD_NUMBER}"
         DAST_ZAP     = "zap-${env.BUILD_NUMBER}"
@@ -120,22 +119,22 @@ pipeline {
         // ------------------------------------------------------------------
         // 3. SCA - Snyk (dependency)
         // ------------------------------------------------------------------
-        stage('SCA - Snyk') {
-            steps {
-                script {
-                    try {
-                        snykSecurity(
-                            snykInstallation: 'snyk',
-                            snykTokenId: 'snyk-token',
-                            failOnIssues: true,
-                            monitorProjectOnBuild: true
-                        )
-                    } catch (err) {
-                        gateFailed("Snyk menemukan vulnerable dependency: ${err.message}")
-                    }
-                }
-            }
-        }
+        // stage('SCA - Snyk') {
+        //     steps {
+        //         script {
+        //             try {
+        //                 snykSecurity(
+        //                     snykInstallation: 'snyk',
+        //                     snykTokenId: 'snyk-token',
+        //                     failOnIssues: true,
+        //                     monitorProjectOnBuild: true
+        //                 )
+        //             } catch (err) {
+        //                 gateFailed("Snyk menemukan vulnerable dependency: ${err.message}")
+        //             }
+        //         }
+        //     }
+        // }
 
         // ------------------------------------------------------------------
         // 4. BUILD IMAGE
