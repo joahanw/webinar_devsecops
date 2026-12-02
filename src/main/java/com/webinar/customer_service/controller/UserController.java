@@ -97,10 +97,10 @@ public class UserController {
         return ResponseEntity.ok(userService.deleteUser(id));
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<GenericResponse<List<UserResponse>>> sqlInjection(@RequestParam String query) {
-        return ResponseEntity.ok(userVulnerableService.sqlInjection(query));
-    }
+//    @GetMapping("/search")
+//    public ResponseEntity<GenericResponse<List<UserResponse>>> sqlInjection(@RequestParam String query) {
+//        return ResponseEntity.ok(userVulnerableService.sqlInjection(query));
+//    }
 
     @GetMapping("/token")
     public ResponseEntity<GenericResponse<String>> getToken() {
