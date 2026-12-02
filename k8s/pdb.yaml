@@ -1,0 +1,11 @@
+# Minimal 1 pod harus tetap hidup saat ada gangguan terencana (drain node, upgrade, dll)
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: customer-service
+  namespace: customer-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: customer-service

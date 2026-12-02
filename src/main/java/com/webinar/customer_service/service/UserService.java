@@ -101,7 +101,7 @@ public class UserService implements IUserService, IUserVulnerableService{
 
     @Override
     public GenericResponse<String> generateToken() {
-        Random random = new Random();
+      Random random = new Random();
         return new GenericResponse<>(
                 String.valueOf(random.nextInt())
         );

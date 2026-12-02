@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  namespace: customer-service
+  labels:
+    app: customer-service
+spec:
+  replicas: 2                      # 2 replika = tetap tersedia saat 1 pod mati / sedang di-update
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: customer-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0            # jangan pernah turun di bawah 2 pod saat deploy
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: customer-service
+    spec:
+      # Sebar pod ke node berbeda bila ada >1 node (mis. minikube --nodes 2)
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: customer-service
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: customer-service
+          image: IMAGE_PLACEHOLDER   # diganti otomatis oleh Jenkins (image:tag build)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8085
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30     # beri waktu s/d 150 detik untuk start Spring Boot
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp        # Tomcat butuh /tmp yang writable
+      volumes:
+        - name: tmp
+          emptyDir: {}
